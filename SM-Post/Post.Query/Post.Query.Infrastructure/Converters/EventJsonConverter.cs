@@ -9,13 +9,23 @@ using System.Text.Json.Serialization;
 
 namespace Post.Query.Infrastructure.Converters
 {
-    public class EventJsonConverter: JsonConverter<BaseEvent>
+    public class EventJsonConverter : JsonConverter<BaseEvent>
     {
         public override bool CanConvert(Type typeToConvert)
         {
             return typeToConvert.IsAssignableFrom(typeof(BaseEvent));
         }
-        public override BaseEvent Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        private static readonly Dictionary<string, Type> EventTypes = new()
+        {
+            [nameof(PostCreatedEvent)] = typeof(PostCreatedEvent),
+            [nameof(MessageUpdatedEvent)] = typeof(MessageUpdatedEvent),
+            [nameof(PostLikedEvent)] = typeof(PostLikedEvent),
+            [nameof(PostRemovedEvent)] = typeof(PostRemovedEvent),
+            [nameof(CommentAddedEvent)] = typeof(CommentAddedEvent),
+            [nameof(CommentUpdatedEvent)] = typeof(CommentUpdatedEvent),
+            [nameof(CommentRemovedEvent)] = typeof(CommentRemovedEvent),
+        };
+        public override BaseEvent? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             if (!JsonDocument.TryParseValue(ref reader, out var doc))
             {
@@ -30,17 +40,10 @@ namespace Post.Query.Infrastructure.Converters
             var typeDiscriminator = type.GetString();
             var json = doc.RootElement.GetRawText();
 
-            return typeDiscriminator switch
-            {
-                nameof(PostCreatedEvent) => JsonSerializer.Deserialize<PostCreatedEvent>(json, options)!,
-                nameof(MessageUpdatedEvent) => JsonSerializer.Deserialize<MessageUpdatedEvent>(json, options)!,
-                nameof(PostLikedEvent) => JsonSerializer.Deserialize<PostLikedEvent>(json, options)!,
-                nameof(CommentAddedEvent) => JsonSerializer.Deserialize<CommentAddedEvent>(json, options)!,
-                nameof(CommentUpdatedEvent) => JsonSerializer.Deserialize<CommentUpdatedEvent>(json, options)!,
-                nameof(CommentRemovedEvent) => JsonSerializer.Deserialize<CommentRemovedEvent>(json, options)!,
-                nameof(PostRemovedEvent) => JsonSerializer.Deserialize<PostRemovedEvent>(json, options)!,
-                _ => throw new JsonException($"{typeDiscriminator} is not supported yet!")
-            };
+            if (typeDiscriminator is null || !EventTypes.TryGetValue(typeDiscriminator, out var eventType))
+                throw new JsonException($"{typeDiscriminator} is not supported yet!");
+
+            return JsonSerializer.Deserialize(json, eventType, options) as BaseEvent;
         }
 
         public override void Write(Utf8JsonWriter writer, BaseEvent value, JsonSerializerOptions options)
