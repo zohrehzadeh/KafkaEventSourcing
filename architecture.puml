@@ -1,0 +1,117 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle uml2
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #9581A6
+skinparam ArrowThickness 1.2
+skinparam packageBorderColor #B5A0C1
+skinparam packageBackgroundColor #FCF9FE
+skinparam packageFontColor #54415F
+skinparam packageStyle rectangle
+skinparam componentBorderColor #A9ADC8
+skinparam componentBackgroundColor #EEF1FF
+skinparam databaseBorderColor #75A46B
+skinparam databaseBackgroundColor #DBEBD4
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #B5A0C1
+skinparam nodesep 35
+skinparam ranksep 45
+hide stereotype
+
+rectangle "COMMANDS\n\n• NewPostCommand\n• EditMessageCommand\n• LikePostCommand\n• AddCommentCommand\n• EditCommentCommand\n• RemoveCommentCommand\n• DeletePostCommand" as Commands #FFFFFF
+circle "<color:white><size:22>.NET</size>\nCore</color>" as CommandAPI #70369C
+
+package "Social Media Post — Command API" as WriteSide {
+    component "«interface»\nICommandDispatcher" as CommandDispatcher #FFF0D8
+    component "«interface»\nICommandHandler" as CommandHandler #EEF1FF
+    component "«interface»\nIEventSourcingHandler" as SourcingHandler #EEF1FF
+    component "«interface»\nIEventStore" as EventStore #FFF5E2
+    component "AggregateRoot" as Root #F7E6EC
+    component "PostAggregate" as Aggregate #FFF0D8
+    component "«interface»\nIEventProducer" as Producer #F3F3F3
+    component "«interface»\nIEventStoreRepository" as StoreRepository #E9F2E7
+
+    CommandDispatcher -right-> CommandHandler
+    CommandHandler -right-> SourcingHandler
+    SourcingHandler -right-> EventStore
+    Root <|-- Aggregate
+    SourcingHandler ..down-> Aggregate
+    EventStore -down-> Producer
+    EventStore -down-> StoreRepository
+    Root -[hidden]right- Aggregate
+    Aggregate -[hidden]right- Producer
+    Producer -[hidden]right- StoreRepository
+}
+
+database "MongoDB\n\nEvent Store /\nWrite Database" as Mongo #DBEBD4
+
+package "<size:23><b>kafka</b></size>\nEvent Bus" as Kafka #F4F4F4 {
+    rectangle "PostCreatedEvent" as CreatedEvent #F0E9F6
+    rectangle "MessageUpdatedEvent" as MessageEvent #F0E9F6
+    rectangle "PostLikedEvent" as LikedEvent #F0E9F6
+    rectangle "CommentAddedEvent" as AddedCommentEvent #F0E9F6
+    rectangle "CommentUpdatedEvent" as UpdatedCommentEvent #F0E9F6
+    rectangle "CommentRemovedEvent" as RemovedCommentEvent #F0E9F6
+    rectangle "PostRemovedEvent" as RemovedPostEvent #F0E9F6
+    rectangle "..." as MoreEvents #FFFFFF
+    rectangle "<color:#F7F7F7>PostCreatedEvent</color>" as EmptyEvent1 #F7F7F7
+    rectangle "<color:#F7F7F7>PostCreatedEvent</color>" as EmptyEvent2 #F7F7F7
+    rectangle "<color:#F7F7F7>PostCreatedEvent</color>" as EmptyEvent3 #F7F7F7
+
+    CreatedEvent -[hidden]right- MessageEvent
+    MessageEvent -[hidden]right- LikedEvent
+    LikedEvent -[hidden]right- AddedCommentEvent
+    AddedCommentEvent -[hidden]right- UpdatedCommentEvent
+    UpdatedCommentEvent -[hidden]right- RemovedCommentEvent
+    RemovedCommentEvent -[hidden]right- RemovedPostEvent
+    RemovedPostEvent -[hidden]right- MoreEvents
+    MoreEvents -[hidden]right- EmptyEvent1
+    EmptyEvent1 -[hidden]right- EmptyEvent2
+    EmptyEvent2 -[hidden]right- EmptyEvent3
+}
+
+rectangle "QUERIES\n\n• FindAllPostsQuery\n• FindPostByIdQuery\n• FindPostsByAuthorQuery\n• FindPostWithCommentsQuery\n• FindPostsWithLikesQuery" as Queries #FFFFFF
+circle "<color:white><size:22>.NET</size>\nCore</color>" as QueryAPI #70369C
+
+package "Social Media Post — Query API" as ReadSide {
+    component "«interface»\nIEventConsumer" as Consumer #F0E9F6
+    component "«interface»\nIEventHandler" as EventHandler #EEF1FF
+    component "«interface»\nIQueryDispatcher" as QueryDispatcher #FFF0D8
+    component "«interface»\nIQueryHandler" as QueryHandler #EEF1FF
+    component "PostEntity\nCommentEntity" as Entities #FFF0D8
+    component "«interface»\nIPostRepository\nICommentRepository" as ReadRepository #E9F2E7
+
+    Consumer -right-> EventHandler
+    EventHandler -down-> ReadRepository
+    QueryDispatcher -right-> QueryHandler
+    QueryHandler -right-> Entities
+    Entities -right-> ReadRepository
+    Consumer -[hidden]down- QueryHandler
+}
+
+database "MS SQL\n\nRead Database" as SQL #C5E4F1
+
+Commands -right-> CommandAPI : HTTP
+CommandAPI -right-> CommandDispatcher
+StoreRepository <--> Mongo
+Producer -down-> Kafka : Publish events
+Kafka -down-> Consumer : Consume events
+Queries <-right-> QueryAPI : HTTP
+QueryAPI -right-> QueryDispatcher
+ReadRepository <--> SQL
+
+Commands -[hidden]down- Queries
+CommandAPI -[hidden]down- QueryAPI
+Mongo -[hidden]down- SQL
+
+legend bottom
+    CQRS + Event Sourcing — Social Media Post
+    Command side → MongoDB event store → Kafka → SQL Server projections
+    Query dispatcher, query handlers and query endpoints represent the intended design.
+    This diagram follows the reference architecture; it is not a production-hardening diagram.
+endlegend
+@enduml
