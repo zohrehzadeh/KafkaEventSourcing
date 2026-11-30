@@ -7,7 +7,7 @@ using CQRS.Core.Producer;
 
 namespace Post.Cmd.Infrastructure.Stores
 {
-    public class EventStore: IEventStore
+    public class EventStore : IEventStore
     {
         private readonly IEventStoreRepository _eventStoreRepository;
         private readonly IEventProducer _eventProducer;
@@ -18,10 +18,11 @@ namespace Post.Cmd.Infrastructure.Stores
         }
         public async Task SaveEventAsync(Guid aggregateId, IEnumerable<BaseEvent> events, int expectedVersion)
         {
-              var eventStream = await _eventStoreRepository.FindByAggregateId(aggregateId);
-            if (expectedVersion != 1 && eventStream[^1].Version != expectedVersion)
+            var eventStream = await _eventStoreRepository.FindByAggregateId(aggregateId);
+            var currentVersion = eventStream.Count == 0 ? 0 : eventStream.Max(e => e.Version);
+            if (currentVersion != expectedVersion)
             {
-               throw new ConcurrencyException("Concurrency violation. One or more events already been applied to aggregate.");
+                throw new ConcurrencyException("Concurrency violation. One or more events already been applied to aggregate.");
             }
             var version = expectedVersion;
             foreach (var @event in events)
@@ -30,7 +31,7 @@ namespace Post.Cmd.Infrastructure.Stores
                 var eventType = @event.GetType().Name;
                 var eventModel = new EventModel
                 {
-                   Timestamp = DateTime.UtcNow,
+                    Timestamp = DateTime.UtcNow,
                     AggregateIdentifier = aggregateId,
                     AggregateType = nameof(PostAggregate),
                     Version = version,
@@ -48,7 +49,7 @@ namespace Post.Cmd.Infrastructure.Stores
             var eventStream = await _eventStoreRepository.FindByAggregateId(aggregateId);
             if (eventStream == null || !eventStream.Any())
             {
-               throw new AggregateNotFoundException("Incorrect post ID provided.");
+                throw new AggregateNotFoundException("Incorrect post ID provided.");
             }
             return eventStream.OrderBy(e => e.Version).Select(e => e.EventData!).ToList();
         }
