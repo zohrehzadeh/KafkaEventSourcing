@@ -17,16 +17,18 @@ namespace Post.Query.Infrastructure.Consumers
         public Task StartAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("ConsumerHostedService running.");
-            using (IServiceScope scope = _serviceProvider.CreateScope())
+            var topic = Environment.GetEnvironmentVariable("KAFKA_TOPIC");
+            if (string.IsNullOrWhiteSpace(topic))
             {
-                var eventConsumer = scope.ServiceProvider.GetRequiredService<IEventConsumer>();
-                var topic = Environment.GetEnvironmentVariable("KAFKA_TOPIC");
-                if (string.IsNullOrWhiteSpace(topic))
-                {
-                    throw new InvalidOperationException("KAFKA_TOPIC must be configured.");
-                }
-                Task.Run(() => eventConsumer.Consume(topic), cancellationToken);
+                throw new InvalidOperationException("KAFKA_TOPIC must be configured.");
             }
+
+            Task.Run(() =>
+            {
+                using IServiceScope scope = _serviceProvider.CreateScope();
+                var eventConsumer = scope.ServiceProvider.GetRequiredService<IEventConsumer>();
+                eventConsumer.Consume(topic);
+            }, cancellationToken);
             return Task.CompletedTask;
         }
 

@@ -43,7 +43,10 @@ namespace Post.Query.Infrastructure.Consumer
                     throw new ArgumentNullException(nameof(handlerMethod), "Could not find event handler method!");
                 }
 
-                handlerMethod.Invoke(_eventHandler, new object[] { @event });
+                if (handlerMethod.Invoke(_eventHandler, new object[] { @event }) is Task handlerTask)
+                {
+                    handlerTask.GetAwaiter().GetResult();
+                }
                 consumer.Commit(consumeResult);
             }
         }
