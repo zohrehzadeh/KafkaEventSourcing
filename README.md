@@ -64,3 +64,38 @@ dotnet build .\SM-Post\SM-Post.slnx
 ```
 
 Or, if your terminal is already inside `SM-Post`, run `dotnet build` without changing into `SM-Post` again.
+
+## VS Code development tasks
+
+The workspace includes tasks in `.vscode/tasks.json`:
+
+| Task | Purpose |
+| --- | --- |
+| `build` | Builds the complete `SM-Post.slnx` solution |
+| `docker: dependencies` | Starts Kafka, MongoDB, and SQL Server with Docker Compose |
+| `watch: command api` | Runs `Post.Cmd.Api` in watch mode |
+| `watch: query api` | Runs `Post.Query.Api` in watch mode |
+| `watch` | Runs both APIs in parallel in watch mode |
+
+Recommended workflow:
+
+1. Press `Ctrl+Shift+P` and select **Tasks: Run Task**.
+2. Run `docker: dependencies`.
+3. Run `watch` to start both APIs.
+
+Watch mode rebuilds and restarts each API when source files change.
+
+### Development endpoints
+
+| API | HTTP | HTTPS |
+| --- | --- | --- |
+| Command API | `http://localhost:5034` | `https://localhost:7299` |
+| Query API | `http://localhost:5071` | `https://localhost:7050` |
+
+The watch tasks set `ASPNETCORE_ENVIRONMENT=Development` and `KAFKA_TOPIC=SocialMediaPostEvents`.
+
+If the Docker task reports that `mydockernetwork` is missing, create it once with:
+
+```powershell
+docker network create mydockernetwork
+```

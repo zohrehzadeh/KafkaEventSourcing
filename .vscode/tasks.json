@@ -7,11 +7,32 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/SM-Post/Post.Cmd/Post.Cmd.Api/Post.Cmd.Api.csproj",
+                "${workspaceFolder}/SM-Post/SM-Post.slnx",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "docker: dependencies",
+            "command": "docker",
+            "type": "process",
+            "args": [
+                "compose",
+                "-f",
+                "${workspaceFolder}/docker/docker-compose.yml",
+                "-f",
+                "${workspaceFolder}/docker/docker-compose.mongodb.yml",
+                "-f",
+                "${workspaceFolder}/docker/docker-compose.sqlserver.yml",
+                "up",
+                "-d"
+            ],
+            "problemMatcher": []
         },
         {
             "label": "publish",
@@ -26,16 +47,65 @@
             "problemMatcher": "$msCompile"
         },
         {
-            "label": "watch",
+            "label": "watch: command api",
             "command": "dotnet",
             "type": "process",
             "args": [
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/SM-Post/Post.Cmd/Post.Cmd.Api/Post.Cmd.Api.csproj"
+                "${workspaceFolder}/SM-Post/Post.Cmd/Post.Cmd.Api/Post.Cmd.Api.csproj",
+                "--launch-profile",
+                "https"
             ],
+            "options": {
+                "env": {
+                    "ASPNETCORE_ENVIRONMENT": "Development",
+                    "KAFKA_TOPIC": "SocialMediaPostEvents"
+                }
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "group": "watch"
+            },
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "watch: query api",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "watch",
+                "run",
+                "--project",
+                "${workspaceFolder}/SM-Post/Post.Query/Post.Query.Api/Post.Query.Api.csproj",
+                "--launch-profile",
+                "https"
+            ],
+            "options": {
+                "env": {
+                    "ASPNETCORE_ENVIRONMENT": "Development",
+                    "KAFKA_TOPIC": "SocialMediaPostEvents"
+                }
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "group": "watch"
+            },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "watch",
+            "dependsOn": [
+                "watch: command api",
+                "watch: query api"
+            ],
+            "dependsOrder": "parallel",
+            "problemMatcher": []
         }
     ]
 }

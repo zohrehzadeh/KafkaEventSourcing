@@ -1,0 +1,207 @@
+{
+  "info": {
+    "_postman_id": "51485c4d-b2d9-4750-9cd5-7a7d415e479d",
+    "name": "KafkaProject",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "26972250",
+    "_collection_link": "https://go.postman.co/collection/26972250-51485c4d-b2d9-4750-9cd5-7a7d415e479d?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "newPost",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"author\": \"john_doe\",\r\n  \"message\": \"Hello John, how are you?\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7299/api/v1/NewPost",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7299",
+          "path": [
+            "api",
+            "v1",
+            "NewPost"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Edit Message",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"message\": \"Testing CQRS , EventSourcing and DDD patterns in KAFKA\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7299/api/v1/EditMessage/540d2ff3-aa7c-400c-8049-3981f6fa5eac",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7299",
+          "path": [
+            "api",
+            "v1",
+            "EditMessage",
+            "540d2ff3-aa7c-400c-8049-3981f6fa5eac"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "LikePost",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7299/api/v1/LikePost/540d2ff3-aa7c-400c-8049-3981f6fa5eac",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7299",
+          "path": [
+            "api",
+            "v1",
+            "LikePost",
+            "540d2ff3-aa7c-400c-8049-3981f6fa5eac"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Edit Comment  of a Post",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"comment\":\"I will agree even more!\",\r\n    \"userName\":\"Smart Engineer!\",\r\n    \"commentId\": \"42637EFA-3075-4E5B-8A01-12E88E18E411\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7299/api/v1/AddComment/94fdb246-118f-4e9b-824d-bf31e97b565e",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7299",
+          "path": [
+            "api",
+            "v1",
+            "AddComment",
+            "94fdb246-118f-4e9b-824d-bf31e97b565e"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add Comment to a Post",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Remove Comment",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"commentId\":\"DC3A2025-344C-4597-95C7-60E9E91D4DB3\",\r\n    \"userName\":\"Smartes Engineer!\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7299/api/v1/RemoveComment/94FDB246-118F-4E9B-824D-BF31E97B565E",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7299",
+          "path": [
+            "api",
+            "v1",
+            "RemoveComment",
+            "94FDB246-118F-4E9B-824D-BF31E97B565E"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Post",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"userName\":\"john_doe\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7299/api/v1/DeletePost/94FDB246-118F-4E9B-824D-BF31E97B565E",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7299",
+          "path": [
+            "api",
+            "v1",
+            "DeletePost",
+            "94FDB246-118F-4E9B-824D-BF31E97B565E"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
