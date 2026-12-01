@@ -202,6 +202,118 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Post Lookup",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5011/api/v1/PostLookup",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5011",
+          "path": [
+            "api",
+            "v1",
+            "PostLookup"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post Lookup by Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5011/api/v1/PostLookup/byId/94fdb246-118f-4e9b-824d-bf31e97b565e",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5011",
+          "path": [
+            "api",
+            "v1",
+            "PostLookup",
+            "byId",
+            "94fdb246-118f-4e9b-824d-bf31e97b565e"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post Lookup by author",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5011/api/v1/PostLookup/byauthor/Zohreh",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5011",
+          "path": [
+            "api",
+            "v1",
+            "PostLookup",
+            "byauthor",
+            "Zohreh"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post Lookup with Comments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5011/api/v1/PostLookup/withComments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5011",
+          "path": [
+            "api",
+            "v1",
+            "PostLookup",
+            "withComments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post Lookup with Likes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5011/api/v1/PostLookup/withLikes/3",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5011",
+          "path": [
+            "api",
+            "v1",
+            "PostLookup",
+            "withLikes",
+            "3"
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }
