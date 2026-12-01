@@ -90,7 +90,7 @@ Watch mode rebuilds and restarts each API when source files change.
 | API | HTTP | HTTPS |
 | --- | --- | --- |
 | Command API | `http://localhost:5034` | `https://localhost:7299` |
-| Query API | `http://localhost:5071` | `https://localhost:7050` |
+| Query API | `http://localhost:5011` | `https://localhost:7050` |
 
 The watch tasks set `ASPNETCORE_ENVIRONMENT=Development` and `KAFKA_TOPIC=SocialMediaPostEvents`.
 
